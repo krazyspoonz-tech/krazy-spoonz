@@ -2,7 +2,7 @@
   "name": "KRAZY SPOONZ™ POS",
   "short_name": "Krazy POS",
   "description": "KRAZY SPOONZ Desserts & Snacks Hub – POS, orders and digital menu",
-  "id": "/krazy-spoonz",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
