@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.krazyspoonz_tech.twa",
+      "sha256_cert_fingerprints": [
+        "C8:55:70:84:4A:51:FC:0C:F9:1C:EC:79:0F:85:C8:7B:A5:D9:71:71:E4:B8:8C:7B:CC:68:9A:8C:DD:13:B1:67"
+      ]
+    }
+  }
+]
