@@ -2,9 +2,9 @@
   "name": "KRAZY SPOONZ™ POS",
   "short_name": "Krazy POS",
   "description": "KRAZY SPOONZ Desserts & Snacks Hub – POS, orders and digital menu",
-  "id": "/",
-  "start_url": "/",
-  "scope": "/",
+  "id": "/krazy-spoonz",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#fdf7dd",
@@ -15,6 +15,6 @@
     { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Customer Menu", "short_name": "Menu", "url": "/?menu=1" }
+    { "name": "Customer Menu", "short_name": "Menu", "url": "./?menu=1" }
   ]
 }
