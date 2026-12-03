@@ -148,7 +148,7 @@ document.getElementById('spImg').src=s;['ati','fav'].forEach(function(id){var e=
    Firebase Firestore (with offline persistence) + Local fallback mode.
    ===================================================================== */
 const BRAND = 'KRAZY SPOONZ™';
-const APP_VER = '2026-12-02-a';
+const APP_VER = '2026-12-02-b';
 const FB_DEFAULT = {
   apiKey: "AIzaSyDFhaJwlWtUxSgdFBGW-hmn6mmj1iguhbs",
   authDomain: "krazy-spoonz.firebaseapp.com",
@@ -1248,7 +1248,7 @@ async function runOcr(file) {
 
 /* Review modal: always shown first; nothing reaches the cart until the user confirms */
 function openOcrReview(p, raw, file) {
-  const R = { ref: p.ref || S.draft.ref || '', cust: p.cust || S.draft.customer || '', items: p.items.map(x => ({ ...x })), unmatched: p.unmatched.slice(0, 8), raw: raw || '', showRaw: false };
+  const R = { ref: p.ref || S.draft.ref || '', cust: p.cust || S.draft.customer || '', custAuto: !!p.cust, items: p.items.map(x => ({ ...x })), unmatched: p.unmatched.slice(0, 8), raw: raw || '', showRaw: false };
   const url = file ? URL.createObjectURL(file) : '';
   const lbl = srcLabel(S.src);
   const L = openModal(() => {
@@ -1260,10 +1260,10 @@ function openOcrReview(p, raw, file) {
     const opts = menuList().filter(m => m.id !== 'parcel-extra-charge').map(m => `<option value="${esc(m.id)}">${esc(m.name)} · ${inr(m.price)}</option>`).join('');
     return `${sheetHead('🔍 Review ' + lbl + ' Screenshot')}
     <div class="sm mut" style="margin-bottom:6px">Check everything against the screenshot. Nothing is added to the cart until you confirm.</div>
-    <div class="row">
-      <div><label class="l">${lbl} Order ID</label><input class="inp" data-in="layer" data-k="ref" value="${esc(R.ref)}" placeholder="e.g. 1234567890"></div>
-      <div><label class="l">Customer name</label><input class="inp" data-in="layer" data-k="cust" value="${esc(R.cust)}" placeholder="optional"></div>
-    </div>
+    <label class="l" for="occust">👤 Customer name ${R.cust.trim() ? (R.custAuto ? '<span class="sm gr">✓ read from screenshot</span>' : '') : '<span class="sm gd">⚠ not detected – tap and type it</span>'}</label>
+    <input id="occust" class="inp" data-in="layer" data-k="cust" value="${esc(R.cust)}" placeholder="Type customer name" autocomplete="off" autocapitalize="words" style="min-height:46px;font-size:16px;font-weight:700;${R.cust.trim() ? '' : 'border-color:var(--gd)'}">
+    <label class="l">${lbl} Order ID</label>
+    <input class="inp" data-in="layer" data-k="ref" value="${esc(R.ref)}" placeholder="e.g. 1234567890">
     <div class="sec">Items matched (${R.items.length})</div>
     ${rows || '<p class="mut c">No items matched. Add them below or edit the raw text and re-read it.</p>'}
     ${R.items.length ? `<div class="ln"><span class="sm mut">Menu total (compare with the screenshot)</span><b>${inr(tot)}</b></div>` : ''}
@@ -1283,7 +1283,7 @@ function openOcrReview(p, raw, file) {
       ocq: d => { const it = R.items.find(x => x.id === d.id); if (!it) return; it.qty += +d.d; if (it.qty <= 0) R.items = R.items.filter(x => x !== it); drawModals(); },
       ocadd: () => { const id = $('#ocadd').value; if (!id) return; const ex = R.items.find(x => x.id === id); if (ex) ex.qty++; else R.items.push({ id, qty: 1 }); drawModals(); },
       ocraw: () => { R.showRaw = !R.showRaw; drawModals(); },
-      ocre: () => { const q = parseOCR(R.raw); R.items = q.items; R.unmatched = q.unmatched.slice(0, 8); if (q.ref) R.ref = q.ref; if (q.cust) R.cust = q.cust; drawModals(); },
+      ocre: () => { const q = parseOCR(R.raw); R.items = q.items; R.unmatched = q.unmatched.slice(0, 8); if (q.ref) R.ref = q.ref; if (q.cust) { R.cust = q.cust; R.custAuto = true; } drawModals(); },
       ocok: () => apply(false),
       ocrep: () => apply(true)
     }
@@ -1382,9 +1382,57 @@ function matchMenu(text) {
   return bs >= .55 ? best : null;
 }
 /* Lines that are never menu items: taxes, totals, delivery status, restaurant name, times, phone numbers… */
-const OCR_NOISE = /\b(?:sub\s*total|item\s*total|grand\s*total|total|bill|cgst|sgst|igst|gst|vat|taxes|tax|charges?|packag(?:e|ing)|packing|platform\s*fee|fee|delivery|delivered|discount|coupon|offers?|promo|saved|savings?|payment|paid|cash|upi|refund|rider|partner|pick\s*-?up|picked|prepar(?:ing|ed)|ready|accepted|placed|received|confirmed|arriv\w*|on\s*the\s*way|assigned|status|rating|rate\s*(?:this|order|us)|help|support|call|contact|address|phone|mobile|order|ordered|invoice|receipt|restaurant|krazy\s*spoonz|desserts?\s*(?:&|and)?\s*snacks|erode|details|summary|instructions?|cutlery|notes?|customi[sz]ations?|add\s*-?ons?|swiggy|zomato|customer|today|yesterday|ago|otp|kitchen|items?)\b/i;
+const NOISE_LINE_RX = /\b(?:sub\s*total|item\s*total|grand\s*total|total|bill|cgst|sgst|igst|gst|vat|taxes|tax|charges?|packag(?:e|ing)|packing|platform\s*fee|fee|delivery|delivered|discount|coupon|offers?|promo|saved|savings?|payment|paid|cash|upi|refund|rider|partner|pick\s*-?up|picked|prepar(?:ing|ed)|ready|accepted|placed|received|confirmed|arriv\w*|on\s*the\s*way|assigned|status|rating|rate\s*(?:this|order|us)|help|support|call|contact|address|phone|mobile|orders?|ordered|invoice|receipt|restaurant|krazy\s*spoonz|desserts?\s*(?:&|and)?\s*snacks|erode|details|summary|instructions?|cutlery|notes?|customi[sz]ations?|add\s*-?ons?|swiggy|zomato|customer|today|yesterday|ago|otp|kitchen|items?)\b/i;
 const OCR_DATE = /\b\d{1,2}:\d{2}\b|\b\d{1,2}\.\d{2}\s*(?:am|pm)\b|\b\d{1,2}\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}\b|\+?91[\s-]?\d{5}|\b\d{10}\b/i;
 const ocrDigits = v => { const dg = (v.match(/\d/g) || []).length; return dg >= v.length / 2 ? v.replace(/[Oo]/g, '0').replace(/[lI]/g, '1').replace(/S/g, '5') : v; };
+/* ---------- Customer name extraction ---------- */
+const CUST_STOP = /^(?:for|from|to|by|the|and|your|you|new|item|items|veg|non|nonveg|view|print|accept|reject|back|home|ok|done|menu|online|offline|food|hub|snacks|desserts|krazy|spoonz|app|rs|inr)$/i;
+const ocrMenuWords = () => { const w = new Set(['veg', 'non', 'combo', 'combos', 'wrap', 'wraps']); menuList().forEach(m => normW(m.name).forEach(x => { if (x.length >= 3) w.add(x); })); return w; };
+/* Clean a captured name: max 3 words, stops at the first noise/stop word, never returns digits or noise */
+function ocrCustName(raw) {
+  if (!raw) return '';
+  const words = [];
+  for (const w of String(raw).replace(/[^A-Za-z .'’-]+/g, ' ').split(/\s+/).filter(Boolean)) {
+    const wl = w.replace(/[.'’-]+$/, '');
+    if (!wl || NOISE_LINE_RX.test(wl) || CUST_STOP.test(wl)) break;
+    words.push(w); if (words.length === 3) break;
+  }
+  const n = words.join(' ').replace(/[.\-']+$/, '').trim();
+  if (n.length < 2 || n.length > 30 || !/[A-Za-z]{2,}/.test(n)) return '';
+  if (/\d|₹|×/.test(n) || NOISE_LINE_RX.test(n)) return '';
+  return n;
+}
+function ocrCustomer(text) {
+  const lines = String(text || '').replace(/\r/g, '').split('\n').map(x => x.replace(/[|_~`]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  let m;
+  /* 1) "<Name>'s order" / "<Name>'s 3rd order" – any apostrophe look-alike, or apostrophe read as a space, or missing before an ordinal */
+  const pos = [
+    /^[^A-Za-z]*([A-Za-z][A-Za-z .]{1,28}?)\s*['’‘`´ʼ′"]\s?s\s+(?:\d+\s*(?:st|nd|rd|th)\s+)?order\b/i,
+    /^[^A-Za-z]*([A-Za-z][A-Za-z .]{1,28}?)\s+s\s+(?:\d+\s*(?:st|nd|rd|th)\s+)?order\b/i,
+    /^[^A-Za-z]*([A-Za-z][A-Za-z .]{1,28}?)s\s+\d+\s*(?:st|nd|rd|th)\s+order\b/i
+  ];
+  for (const ln of lines) for (const rx of pos) { if ((m = ln.match(rx))) { const n = ocrCustName(m[1]); if (n) return n; } }
+  /* 2) labels: Customer [Name] / Deliver(ed) to / Ordered by – with or without ":" – name on same line or next line */
+  const lblOnly = /^\W*(?:customer(?:\s*name)?|deliver(?:ed)?\s*to|ordered\s*by|order\s*by)\s*[:\-–]?\s*$/i;
+  const lblSame = /(?:customer(?:\s*name)?|deliver(?:ed)?\s*to|ordered\s*by|order\s*by)\s*[:\-–]?\s*(.+)$/i;
+  const nameColon = /^\W*name\s*[:\-–]\s*(.+)$/i;
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i];
+    if (lblOnly.test(ln)) { const n = ocrCustName(lines[i + 1]); if (n) return n; continue; }
+    if ((m = ln.match(lblSame)) || (m = ln.match(nameColon))) { const n = ocrCustName(m[1]); if (n) return n; }
+  }
+  /* 3) no label: a standalone person-like line in the header area (1-3 alphabetic words, Title Case or UPPERCASE) */
+  const mw = ocrMenuWords(), title = /^[A-Z][a-z]{1,}\.?$/, upper = /^[A-Z]{2,}\.?$/, init = /^[A-Z]\.?$/;
+  for (const ln of lines.slice(0, 18)) {
+    if (/^\d{1,2}\s*[xX×*]\s*\S/.test(ln)) break;
+    if (/\d|₹|×|\b[xX]\b/.test(ln) || NOISE_LINE_RX.test(ln) || OCR_DATE.test(ln)) continue;
+    const ws = ln.split(' ');
+    if (ws.length > 3 || !ws.every((w, i) => title.test(w) || upper.test(w) || (i > 0 && init.test(w)))) continue;
+    if (ws.some(w => { const k = w.replace(/\.$/, ''); return mw.has(k.toLowerCase()) || CUST_STOP.test(k); })) continue;
+    const n = ocrCustName(ln); if (n && n.split(' ').length === ws.length) return n;
+  }
+  return '';
+}
 function parseOCR(text) {
   text = String(text || '').replace(/\r/g, '');
   let ref = '', cust = '', m;
@@ -1393,20 +1441,14 @@ function parseOCR(text) {
   while ((m = idRx.exec(text))) { const v = ocrDigits(m[1]); if ((v.match(/\d/g) || []).length >= 4) { ref = v; break; } }
   if (!ref && (m = text.match(/#\s*(\d{4,})/))) ref = m[1];
   if (!ref && (m = text.match(/^\s*(\d{8,14})\s*$/m))) ref = m[1];
-  /* Customer name */
-  const nameOk = n => n && n.length >= 2 && n.length <= 30 && /[A-Za-z]{2,}/.test(n) && !/krazy|spoonz|swiggy|zomato|order|delivery|rider|customer|partner|restaurant/i.test(n);
-  const zom = text.match(/^[^A-Za-z\n]*([A-Za-z][A-Za-z .]{1,28}?)\s*['’‘`]\s?s\s+(?:\d+\s*(?:st|nd|rd|th)\s+)?order\b/im);
-  if (zom && nameOk(zom[1].trim())) cust = zom[1].trim();
-  else {
-    const cr = /(?:customer(?:\s*name)?|ordered\s*by|order\s*by|name)\s*[:\-]\s*([A-Za-z][A-Za-z .]{1,30})/ig;
-    while ((m = cr.exec(text))) { const n = m[1].replace(/\s+/g, ' ').trim(); if (nameOk(n)) { cust = n; break; } }
-  }
+  /* Customer name (possessive, labels, then standalone name line) */
+  cust = ocrCustomer(text);
   /* Items: only lines that are not noise AND match the official menu */
   const items = [], unmatched = []; let last = null;
   text.split(/\n+/).map(x => x.replace(/[|_~`]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(x => x.length > 1).forEach(line => {
     let a;
     if (last && !last.explicit && (a = line.match(/^(?:[xX×*]\s*(\d{1,2})|(\d{1,2})\s*[xX×*])$/))) { const q = +(a[1] || a[2]); if (q >= 1 && q <= 30) { last.it.qty = q; last.explicit = true; } return; }
-    if (OCR_NOISE.test(line) || OCR_DATE.test(line)) { last = null; return; }
+    if (NOISE_LINE_RX.test(line) || OCR_DATE.test(line)) { last = null; return; }
     if (!/[A-Za-z]{3,}/.test(line)) return;
     let q = 1, name = line, explicit = false;
     if ((a = line.match(/^(\d{1,2})\s*[xX×*]\s*(.+)$/))) { q = +a[1]; name = a[2]; explicit = true; }
@@ -1424,7 +1466,7 @@ function parseOCR(text) {
       last = { it: ex, explicit };
     } else {
       last = null;
-      if ((line.match(/[A-Za-z]/g) || []).length >= 6) unmatched.push(line);
+      if ((line.match(/[A-Za-z]/g) || []).length >= 6 && !(cust && line.toLowerCase().includes(cust.toLowerCase()))) unmatched.push(line);
     }
   });
   return { ref, cust, items, unmatched };
