@@ -54,7 +54,7 @@ label.l{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px;font-weig
 .tmr{font-variant-numeric:tabular-nums;font-size:12px;color:var(--gd);font-weight:700}
 .pb{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px}.pb.paid{background:var(--gr);color:#04210f}.pb.unpaid{background:var(--rd);color:#fff}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.tags span{background:#000;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700}
-.tags span.dn{opacity:.45;text-decoration:line-through;border-color:var(--gr);color:var(--gr)}
+.tags span.dn{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:6px 12px;border-radius:8px;background:#22c55e;border:1px solid #16A34A;color:#04210f;font-size:13px;font-weight:800;opacity:1;text-decoration:none}.tags span.dn::before{content:"\2713";font-weight:900}
 .of{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--mut);flex-wrap:wrap}.of b{color:var(--tx);font-size:15px}
 .note{background:#2a2200;border:1px dashed var(--gd);color:var(--gd);border-radius:8px;padding:4px 8px;font-size:12px;margin:4px 0}
 .otp{display:inline-block;background:var(--gd);color:#000;font-weight:800;border-radius:6px;padding:2px 8px;font-size:12px}
@@ -76,7 +76,7 @@ label.l{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px;font-weig
 .ln{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line)}
 .units{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
 .units label{display:flex;align-items:center;gap:4px;font-size:12px;background:#111;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
-.units label.dl{border-color:var(--gr);color:var(--gr)}.units label.cx{color:var(--mut);text-decoration:line-through}
+.units label.dl{display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:8px;background:#22c55e;border-color:#16A34A;color:#04210f;font-weight:800;opacity:1;text-decoration:none}.units label.dl .sm{color:#04210f;opacity:.85;font-weight:700}.units label.cx{color:var(--mut);text-decoration:line-through}
 .log{font-size:12px;color:var(--mut);border-left:2px solid var(--line);padding-left:8px;margin:3px 0}
 #toast{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99;display:flex;flex-direction:column;gap:6px;width:min(92vw,420px);pointer-events:none}
 .tst{background:#222;border:1px solid var(--line);border-left:4px solid var(--gr);border-radius:10px;padding:10px 12px;box-shadow:0 6px 20px #000a;animation:up .2s}.tst.err{border-left-color:var(--rd)}
@@ -148,7 +148,7 @@ document.getElementById('spImg').src=s;['ati','fav'].forEach(function(id){var e=
    Firebase Firestore (with offline persistence) + Local fallback mode.
    ===================================================================== */
 const BRAND = 'KRAZY SPOONZ™';
-const APP_VER = '2026-12-01-d';
+const APP_VER = '2026-12-02-a';
 const FB_DEFAULT = {
   apiKey: "AIzaSyDFhaJwlWtUxSgdFBGW-hmn6mmj1iguhbs",
   authDomain: "krazy-spoonz.firebaseapp.com",
@@ -1007,7 +1007,7 @@ function orderHTML(o) {
   const st = stage(o), end = st === 'x' ? (o.cancelledAt || Date.now()) : st === 'd' ? (o.doneAt || 0) : 0, hm = hideMoney(o);
   const items = o.items.map((it, ii) => {
     const act = unitsActive(it);
-    const units = it.dl.map((v, ui) => v === -1 ? `<label class="cx">✖ ${ui + 1}</label>` : v > 0 ? `<label class="dl" title="${esc(dtm(v))}">☑ ${ui + 1} <span class="sm">${tm(v)}</span></label>` : `<label><input type="checkbox" data-act="dlv" data-o="${o.id}" data-i="${ii}" data-u="${ui}" ${o.status === 'cancelled' ? 'disabled' : ''}> ${ui + 1}</label>`).join('');
+    const units = it.dl.map((v, ui) => v === -1 ? `<label class="cx">✖ ${ui + 1}</label>` : v > 0 ? `<label class="dl" title="${esc(dtm(v))}">✓ ${ui + 1} <span class="sm">${tm(v)}</span></label>` : `<label><input type="checkbox" data-act="dlv" data-o="${o.id}" data-i="${ii}" data-u="${ui}" ${o.status === 'cancelled' ? 'disabled' : ''}> ${ui + 1}</label>`).join('');
     return `<div class="ln" style="display:block"><div class="row"><b>${esc(it.name)}</b><span class="r fx" style="min-width:90px">${hm ? '' : `${inr(it.price)} × ${act} = <b>${inr(it.price * act)}</b>`}</span></div><div class="units">${units}</div>${unitsPending(it) && o.status === 'active' ? `<button class="btn gh sm" data-act="cxi" data-o="${o.id}" data-i="${ii}">Cancel item…</button>` : ''}</div>`;
   }).join('');
   return `${sheetHead(`${esc(orderTitle(o))} ${isOnline(o) ? `<span class="src ${o.src}">${srcLabel(o.src)}</span>` : ''}`, `<span class="tmr" data-s="${o.createdAt}" data-e="${end}">⏱ ${mmss((end || Date.now()) - o.createdAt)}</span> `)}
@@ -1096,7 +1096,7 @@ function vNew() {
   ];
   return `<div class="pad">${isAdmin() ? `<select class="inp" style="max-width:240px;margin-bottom:8px" data-ch="nb">${branches().map(b => `<option value="${b.id}" ${S.nb === b.id ? 'selected' : ''}>${esc(b.tag + ' · ' + b.name)}</option>`).join('')}</select>` : ''}
   <div class="chips">${sources.map(([s, lbl]) => `<button class="chip ${S.src === s ? 'on' : ''}" data-act="src" data-v="${s}">${lbl}</button>`).join('')}</div>
-  ${(S.src === 'swiggy' || S.src === 'zomato') ? `<div class="card"><div class="row"><button class="btn gh" data-act="ocr">📷 Scan / Paste ${srcLabel(S.src)} Screenshot (OCR)</button></div><input type="file" id="ocrf" accept="image/*" hidden data-ch="ocr"><div class="sm mut" style="margin-top:6px">Reads Order ID, customer and item quantities, then matches the official ${DEFAULT_MENU.length}-item menu.</div></div>` : ''}
+  ${(S.src === 'swiggy' || S.src === 'zomato') ? `<div class="card"><div class="row"><button class="btn gh" data-act="ocr">📷 Scan / Paste ${srcLabel(S.src)} Screenshot (OCR)</button></div><input type="file" id="ocrf" accept="image/*" hidden data-ch="ocr"><div class="sm mut" style="margin-top:6px">Reads Order ID, customer and quantities, matches the official ${DEFAULT_MENU.length}-item menu, then opens a review screen so you can check and edit everything before it goes to the cart. You can also paste a screenshot (Ctrl+V).</div></div>` : ''}
   ${S.src === 'rapido' ? `<div class="card" style="border-color:var(--gd)"><div class="sm gd b">🏍️ Rapido Parcel Order</div><div class="sm mut">No counter token consumed. Enter Rapido Pickup OTP in the cart or after placing order.</div></div>` : ''}
   <input class="inp" id="nq" placeholder="🔍 Search all items…" data-in="nq" value="${esc(S.q)}" style="margin-bottom:8px">
   <div class="chips" id="ncats"></div><div class="grid" id="grid"></div></div><div id="cbar"></div>`;
@@ -1181,18 +1181,124 @@ ACT.place = async () => {
 
 /* ---------- 2. ZOMATO & SWIGGY SCREENSHOT OCR + EXACT MENU MATCH ---------- */
 ACT.ocr = () => $('#ocrf').click();
-CH.ocr = async (v, t) => {
-  const f = t.files[0]; if (!f) return; toast('Reading screenshot…');
+CH.ocr = async (v, t) => { const f = t.files && t.files[0]; t.value = ''; if (f) await runOcr(f); };
+document.addEventListener('paste', e => {
+  if (IS_CUST || !S.user || S.tab !== 'new' || !(S.src === 'swiggy' || S.src === 'zomato') || layers.length) return;
+  const f = [...((e.clipboardData && e.clipboardData.files) || [])].find(x => /^image\//.test(x.type));
+  if (f) { e.preventDefault(); runOcr(f); }
+});
+
+/* Draw the screenshot on a high-contrast greyscale canvas (upscaled, dark-mode inverted) before OCR */
+async function preprocessImageForOCR(file) {
+  const url = URL.createObjectURL(file);
   try {
-    await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
-    const r = await Tesseract.recognize(f, 'eng'); const p = parseOCR(r.data.text);
-    if (p.ref) S.draft.ref = p.ref; if (p.cust) S.draft.customer = p.cust;
-    p.items.forEach(it => { S.cart[it.id] = (S.cart[it.id] || 0) + it.qty; });
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Could not open the image')); i.src = url; });
+    const w0 = img.naturalWidth, h0 = img.naturalHeight; if (!w0 || !h0) throw new Error('Empty image');
+    let sc = w0 < 1400 ? 1800 / w0 : (w0 > 2400 ? 2400 / w0 : 1);
+    if (w0 * h0 * sc * sc > 8e6) sc = Math.sqrt(8e6 / (w0 * h0));
+    const w = Math.max(1, Math.round(w0 * sc)), h = Math.max(1, Math.round(h0 * sc));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
+    cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+    cx.drawImage(img, 0, 0, w, h);
+    const im = cx.getImageData(0, 0, w, h), d = im.data, n = w * h, g = new Uint8ClampedArray(n), hist = new Uint32Array(256);
+    let sum = 0;
+    for (let i = 0, p = 0; i < n; i++, p += 4) { const v = ((d[p] * 299 + d[p + 1] * 587 + d[p + 2] * 114) / 1000) | 0; g[i] = v; hist[v]++; sum += v; }
+    const dark = sum / n < 110, cut = n * 0.01;
+    let lo = 0, hi = 255, acc = 0;
+    for (; lo < 255; lo++) { acc += hist[lo]; if (acc > cut) break; }
+    acc = 0; for (; hi > 0; hi--) { acc += hist[hi]; if (acc > cut) break; }
+    if (hi - lo < 40) { lo = 0; hi = 255; }
+    const k = 255 / (hi - lo);
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      let v = (g[i] - lo) * k; v = (v - 128) * 1.3 + 128; v = v < 0 ? 0 : v > 255 ? 255 : v;
+      if (dark) v = 255 - v;
+      d[p] = d[p + 1] = d[p + 2] = v; d[p + 3] = 255;
+    }
+    cx.putImageData(im, 0, 0);
+    return await new Promise((res, rej) => cv.toBlob(bl => bl ? res(bl) : rej(new Error('Could not prepare the image')), 'image/png'));
+  } finally { URL.revokeObjectURL(url); }
+}
+async function ocrRead(blob) {
+  await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  let worker = null;
+  try {
+    worker = await Tesseract.createWorker('eng');
+    try { await worker.setParameters({ tessedit_pageseg_mode: '4', preserve_interword_spaces: '1', user_defined_dpi: '300' }); } catch (e) { }
+    const r = await worker.recognize(blob); return (r && r.data && r.data.text) || '';
+  } catch (e) {
+    if (worker) return Promise.reject(e);
+    const r = await Tesseract.recognize(blob, 'eng'); return (r && r.data && r.data.text) || '';
+  } finally { if (worker) { try { await worker.terminate(); } catch (e) { } } }
+}
+let ocrBusy = false;
+async function runOcr(file) {
+  if (ocrBusy) { toast('Still reading the previous screenshot…'); return; }
+  ocrBusy = true; toast('Reading screenshot… (first scan can take a few seconds)');
+  let raw = '', fail = '';
+  try {
+    let blob; try { blob = await preprocessImageForOCR(file); } catch (e) { console.warn('preprocess failed, using original', e); blob = file; }
+    raw = await ocrRead(blob);
+  } catch (e) { console.error(e); fail = e.message || 'unknown error'; }
+  finally { ocrBusy = false; }
+  if (fail) toast('OCR failed: ' + fail + ' – add the items manually', 'err');
+  openOcrReview(parseOCR(raw), raw, file);
+}
+
+/* Review modal: always shown first; nothing reaches the cart until the user confirms */
+function openOcrReview(p, raw, file) {
+  const R = { ref: p.ref || S.draft.ref || '', cust: p.cust || S.draft.customer || '', items: p.items.map(x => ({ ...x })), unmatched: p.unmatched.slice(0, 8), raw: raw || '', showRaw: false };
+  const url = file ? URL.createObjectURL(file) : '';
+  const lbl = srcLabel(S.src);
+  const L = openModal(() => {
+    const rows = R.items.map(it => {
+      const m = menuList().find(x => x.id === it.id); if (!m) return '';
+      return `<div class="ln"><span>${esc(m.name)}<br><span class="sm mut">${inr(m.price)} each</span></span><span class="stp" style="gap:8px"><button class="btn gh sm" data-act="ocq" data-id="${esc(it.id)}" data-d="-1">−</button><b>${it.qty}</b><button class="btn sm" data-act="ocq" data-id="${esc(it.id)}" data-d="1">+</button><b style="min-width:60px;text-align:right">${inr(m.price * it.qty)}</b></span></div>`;
+    }).join('');
+    const tot = R.items.reduce((a, it) => { const m = menuList().find(x => x.id === it.id); return a + (m ? m.price * it.qty : 0); }, 0);
+    const opts = menuList().filter(m => m.id !== 'parcel-extra-charge').map(m => `<option value="${esc(m.id)}">${esc(m.name)} · ${inr(m.price)}</option>`).join('');
+    return `${sheetHead('🔍 Review ' + lbl + ' Screenshot')}
+    <div class="sm mut" style="margin-bottom:6px">Check everything against the screenshot. Nothing is added to the cart until you confirm.</div>
+    <div class="row">
+      <div><label class="l">${lbl} Order ID</label><input class="inp" data-in="layer" data-k="ref" value="${esc(R.ref)}" placeholder="e.g. 1234567890"></div>
+      <div><label class="l">Customer name</label><input class="inp" data-in="layer" data-k="cust" value="${esc(R.cust)}" placeholder="optional"></div>
+    </div>
+    <div class="sec">Items matched (${R.items.length})</div>
+    ${rows || '<p class="mut c">No items matched. Add them below or edit the raw text and re-read it.</p>'}
+    ${R.items.length ? `<div class="ln"><span class="sm mut">Menu total (compare with the screenshot)</span><b>${inr(tot)}</b></div>` : ''}
+    <label class="l">Add a missing item</label>
+    <div class="row"><select id="ocadd" class="inp">${opts}</select><button class="btn gh" data-act="ocadd">＋ Add</button></div>
+    ${R.unmatched.length ? `<div class="note">Lines not matched (ignored): ${R.unmatched.map(esc).join(' · ')}</div>` : ''}
+    <button class="btn gh sm" style="margin-top:8px" data-act="ocraw">${R.showRaw ? '▲ Hide' : '▼ Show'} raw OCR text${url ? ' & screenshot' : ''}</button>
+    ${R.showRaw ? `${url ? `<img src="${url}" alt="" style="width:100%;max-height:220px;object-fit:contain;border-radius:8px;background:#000;margin-top:6px">` : ''}
+    <label class="l">Raw OCR text (editable)</label><textarea class="inp" rows="7" data-in="layer" data-k="raw" style="font-family:monospace;font-size:12px">${esc(R.raw)}</textarea>
+    <button class="btn gh sm" data-act="ocre">↻ Re-read this text</button>` : ''}
+    <div id="ocerr" class="err"></div>
+    <div class="row" style="margin-top:8px"><button class="btn bl" data-act="ocok">Add to cart</button>${Object.keys(S.cart).length ? '<button class="btn gh" data-act="ocrep">Replace cart</button>' : ''}</div>`;
+  }, {
+    onClose: () => { if (url) URL.revokeObjectURL(url); },
+    onIn: { ref: v => { R.ref = v; }, cust: v => { R.cust = v; }, raw: v => { R.raw = v; } },
+    onAct: {
+      ocq: d => { const it = R.items.find(x => x.id === d.id); if (!it) return; it.qty += +d.d; if (it.qty <= 0) R.items = R.items.filter(x => x !== it); drawModals(); },
+      ocadd: () => { const id = $('#ocadd').value; if (!id) return; const ex = R.items.find(x => x.id === id); if (ex) ex.qty++; else R.items.push({ id, qty: 1 }); drawModals(); },
+      ocraw: () => { R.showRaw = !R.showRaw; drawModals(); },
+      ocre: () => { const q = parseOCR(R.raw); R.items = q.items; R.unmatched = q.unmatched.slice(0, 8); if (q.ref) R.ref = q.ref; if (q.cust) R.cust = q.cust; drawModals(); },
+      ocok: () => apply(false),
+      ocrep: () => apply(true)
+    }
+  });
+  function apply(replace) {
+    const valid = R.items.filter(x => x.qty > 0 && menuList().some(m => m.id === x.id));
+    if (!valid.length) { $('#ocerr').textContent = 'Add at least one item'; return; }
+    if (replace) S.cart = {};
+    valid.forEach(it => { S.cart[it.id] = (S.cart[it.id] || 0) + it.qty; });
+    S.draft.ref = R.ref.trim(); S.draft.customer = R.cust.trim();
     S.draft.parcel = true; S.draft.parcelFee = 0; S.draft.feeTouched = false;
-    updateNew(); toast(`Matched ${p.items.length} item(s)${p.unmatched.length ? `, ${p.unmatched.length} line(s) not matched` : ''} – review cart`); openCart();
-  } catch (e) { toast('OCR failed: ' + e.message, 'err'); }
-  t.value = '';
-};
+    if (url) URL.revokeObjectURL(url);
+    L.close(); updateNew(); toast(`Added ${valid.length} item(s) to cart`); openCart();
+  }
+}
 const normW = s => s.toLowerCase().replace(/\[.*?\]/g, ' ').replace(/\(([^)]*)\)/g, ' $1 ').replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
 const ONLINE_RULES = [
   [/\bcombo\s*2\b/, 'combo-2-lollipop-2-strips-2-wings-2-popcorn-s'],
@@ -1269,32 +1375,57 @@ function matchMenu(text) {
   const c = normW(text); let best = null, bs = 0;
   menuList().forEach(m => {
     if (m.id === 'parcel-extra-charge') return;
-    const w = normW(m.name), inter = w.filter(x => c.includes(x)).length; if (!inter) return;
+    const w = normW(m.name), inter = w.filter(x => c.includes(x)).length; if (!inter || (w.length > 1 && inter < 2)) return;
     const s = (inter / w.length) * .6 + (inter / c.length) * .4 + (c.join(' ') === w.join(' ') ? .3 : 0);
     if (s > bs) { bs = s; best = m; }
   });
   return bs >= .55 ? best : null;
 }
+/* Lines that are never menu items: taxes, totals, delivery status, restaurant name, times, phone numbers… */
+const OCR_NOISE = /\b(?:sub\s*total|item\s*total|grand\s*total|total|bill|cgst|sgst|igst|gst|vat|taxes|tax|charges?|packag(?:e|ing)|packing|platform\s*fee|fee|delivery|delivered|discount|coupon|offers?|promo|saved|savings?|payment|paid|cash|upi|refund|rider|partner|pick\s*-?up|picked|prepar(?:ing|ed)|ready|accepted|placed|received|confirmed|arriv\w*|on\s*the\s*way|assigned|status|rating|rate\s*(?:this|order|us)|help|support|call|contact|address|phone|mobile|order|ordered|invoice|receipt|restaurant|krazy\s*spoonz|desserts?\s*(?:&|and)?\s*snacks|erode|details|summary|instructions?|cutlery|notes?|customi[sz]ations?|add\s*-?ons?|swiggy|zomato|customer|today|yesterday|ago|otp|kitchen|items?)\b/i;
+const OCR_DATE = /\b\d{1,2}:\d{2}\b|\b\d{1,2}\.\d{2}\s*(?:am|pm)\b|\b\d{1,2}\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}\b|\+?91[\s-]?\d{5}|\b\d{10}\b/i;
+const ocrDigits = v => { const dg = (v.match(/\d/g) || []).length; return dg >= v.length / 2 ? v.replace(/[Oo]/g, '0').replace(/[lI]/g, '1').replace(/S/g, '5') : v; };
 function parseOCR(text) {
+  text = String(text || '').replace(/\r/g, '');
   let ref = '', cust = '', m;
-  const re = /order\s*(?:id|no\.?|number|#)?\s*[:#\-]*\s*#?\s*([A-Za-z0-9-]{4,})/ig;
-  while ((m = re.exec(text))) { if (/\d/.test(m[1])) { ref = m[1]; break; } }
-  const zomM = text.match(/^([A-Za-z][A-Za-z .]{1,28}?)['’]s\s+(?:\d+(?:st|nd|rd|th)\s+)?order\b/im);
-  if (zomM) cust = zomM[1].trim();
+  /* Order ID */
+  const idRx = /order\s*(?:[il1]d|no\.?|number|#)\s*[:#\-.]?\s*#?\s*([A-Za-z0-9][A-Za-z0-9-]{3,})/ig;
+  while ((m = idRx.exec(text))) { const v = ocrDigits(m[1]); if ((v.match(/\d/g) || []).length >= 4) { ref = v; break; } }
+  if (!ref && (m = text.match(/#\s*(\d{4,})/))) ref = m[1];
+  if (!ref && (m = text.match(/^\s*(\d{8,14})\s*$/m))) ref = m[1];
+  /* Customer name */
+  const nameOk = n => n && n.length >= 2 && n.length <= 30 && /[A-Za-z]{2,}/.test(n) && !/krazy|spoonz|swiggy|zomato|order|delivery|rider|customer|partner|restaurant/i.test(n);
+  const zom = text.match(/^[^A-Za-z\n]*([A-Za-z][A-Za-z .]{1,28}?)\s*['’‘`]\s?s\s+(?:\d+\s*(?:st|nd|rd|th)\s+)?order\b/im);
+  if (zom && nameOk(zom[1].trim())) cust = zom[1].trim();
   else {
-    const cm = text.match(/(?:customer(?:\s*name)?|ordered\s*by|name)\s*[:\-]\s*([A-Za-z][A-Za-z .]{1,30})/i);
-    if (cm) cust = cm[1].trim();
+    const cr = /(?:customer(?:\s*name)?|ordered\s*by|order\s*by|name)\s*[:\-]\s*([A-Za-z][A-Za-z .]{1,30})/ig;
+    while ((m = cr.exec(text))) { const n = m[1].replace(/\s+/g, ' ').trim(); if (nameOk(n)) { cust = n; break; } }
   }
-  const items = [], unmatched = [];
-  text.split(/\n+/).map(s => s.trim()).filter(s => s.length > 2).forEach(line => {
-    let q = 1, name = line, a;
-    if ((a = line.match(/^(\d{1,2})\s*[xX×*]\s*(.+)$/))) { q = +a[1]; name = a[2]; }
-    else if ((a = line.match(/^(.+?)\s*[xX×*]\s*(\d{1,2})\b/))) { q = +a[2]; name = a[1]; }
-    else if ((a = line.match(/^(\d{1,2})\s+([A-Za-z].+)$/))) { q = +a[1]; name = a[2]; }
-    name = name.replace(/[₹Rs.]*\s*\d+(\.\d+)?\s*$/, '');
+  /* Items: only lines that are not noise AND match the official menu */
+  const items = [], unmatched = []; let last = null;
+  text.split(/\n+/).map(x => x.replace(/[|_~`]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(x => x.length > 1).forEach(line => {
+    let a;
+    if (last && !last.explicit && (a = line.match(/^(?:[xX×*]\s*(\d{1,2})|(\d{1,2})\s*[xX×*])$/))) { const q = +(a[1] || a[2]); if (q >= 1 && q <= 30) { last.it.qty = q; last.explicit = true; } return; }
+    if (OCR_NOISE.test(line) || OCR_DATE.test(line)) { last = null; return; }
+    if (!/[A-Za-z]{3,}/.test(line)) return;
+    let q = 1, name = line, explicit = false;
+    if ((a = line.match(/^(\d{1,2})\s*[xX×*]\s*(.+)$/))) { q = +a[1]; name = a[2]; explicit = true; }
+    else if ((a = line.match(/^[lI]\s*[xX×*]\s*(.+)$/))) { q = 1; name = a[1]; explicit = true; }
+    else if ((a = line.match(/^(.+?)\s*[xX×*]\s*(\d{1,2})\b/))) { q = +a[2]; name = a[1]; explicit = true; }
+    else if ((a = line.match(/^(.+?)\s+(\d{1,2})\s*[xX×]$/))) { q = +a[2]; name = a[1]; explicit = true; }
+    else if ((a = line.match(/^(\d{1,2})\s+([A-Za-z].+)$/))) { q = +a[1]; name = a[2]; explicit = true; }
+    if (q < 1 || q > 30) q = 1;
+    name = name.replace(/^[^A-Za-z0-9]+/, '').replace(/\s*(?:[₹%$=]|rs\.?|inr|[tTzZ](?=\d))?\s*\d{2,4}(?:[.,]\d{1,2})?\s*$/i, '').trim();
+    if (!/[A-Za-z]{3,}/.test(name)) return;
     const mm = matchMenu(name);
-    if (mm) { const ex = items.find(x => x.id === mm.id); if (ex) ex.qty += q; else items.push({ id: mm.id, qty: q }); }
-    else if (/[A-Za-z]{4,}/.test(line) && /\d/.test(line)) unmatched.push(line);
+    if (mm) {
+      let ex = items.find(x => x.id === mm.id);
+      if (ex) ex.qty += q; else { ex = { id: mm.id, qty: q }; items.push(ex); }
+      last = { it: ex, explicit };
+    } else {
+      last = null;
+      if ((line.match(/[A-Za-z]/g) || []).length >= 6) unmatched.push(line);
+    }
   });
   return { ref, cust, items, unmatched };
 }

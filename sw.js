@@ -1,5 +1,5 @@
 /* KRAZY SPOONZ service worker – network-first for the app page so updates always arrive */
-const CACHE = 'ks-cache-v3';
+const CACHE = 'ks-cache-v6';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.add('./')).catch(() => { })); });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
